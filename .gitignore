@@ -1,4 +1,6 @@
 data/cache/
+data/agent/
+data/paper/
 __pycache__/
 *.pyc
 .env

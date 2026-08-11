@@ -1,0 +1,102 @@
+{
+  "period_start": "2026-08-04",
+  "period_end": "2026-08-11",
+  "total_days": 8,
+  "trading_days": 7,
+  "winning_days": 0,
+  "losing_days": 7,
+  "flat_days": 1,
+  "total_pnl_usd": -243.71,
+  "return_pct": -2.44,
+  "avg_daily_pnl": -34.82,
+  "worst_day": {
+    "date": "2026-08-07",
+    "pnl_usd": -108.09,
+    "pct_of_total_loss": 44.4
+  },
+  "max_drawdown_usd": -243.71,
+  "max_drawdown_pct": -2.44,
+  "max_losing_streak_days": 7,
+  "backtest_expectancy_per_trade": -1.96,
+  "daily_records": [
+    {
+      "date": "2026-08-04",
+      "pnl_usd": 0.0,
+      "cumulative_pnl": 0.0,
+      "equity": 10000.0,
+      "peak": 10000.0,
+      "drawdown_usd": 0.0,
+      "drawdown_pct": 0.0
+    },
+    {
+      "date": "2026-08-05",
+      "pnl_usd": -30.33,
+      "cumulative_pnl": -30.33,
+      "equity": 9969.67,
+      "peak": 10000.0,
+      "drawdown_usd": -30.329999999999927,
+      "drawdown_pct": -0.3
+    },
+    {
+      "date": "2026-08-06",
+      "pnl_usd": -30.7,
+      "cumulative_pnl": -61.03,
+      "equity": 9938.97,
+      "peak": 10000.0,
+      "drawdown_usd": -61.030000000000655,
+      "drawdown_pct": -0.61
+    },
+    {
+      "date": "2026-08-07",
+      "pnl_usd": -108.09,
+      "cumulative_pnl": -169.12,
+      "equity": 9830.88,
+      "peak": 10000.0,
+      "drawdown_usd": -169.1200000000008,
+      "drawdown_pct": -1.69
+    },
+    {
+      "date": "2026-08-08",
+      "pnl_usd": -10.91,
+      "cumulative_pnl": -180.03,
+      "equity": 9819.97,
+      "peak": 10000.0,
+      "drawdown_usd": -180.03000000000065,
+      "drawdown_pct": -1.8
+    },
+    {
+      "date": "2026-08-09",
+      "pnl_usd": -13.02,
+      "cumulative_pnl": -193.05,
+      "equity": 9806.95,
+      "peak": 10000.0,
+      "drawdown_usd": -193.04999999999927,
+      "drawdown_pct": -1.93
+    },
+    {
+      "date": "2026-08-10",
+      "pnl_usd": -25.29,
+      "cumulative_pnl": -218.34,
+      "equity": 9781.66,
+      "peak": 10000.0,
+      "drawdown_usd": -218.34000000000015,
+      "drawdown_pct": -2.18
+    },
+    {
+      "date": "2026-08-11",
+      "pnl_usd": -25.37,
+      "cumulative_pnl": -243.71,
+      "equity": 9756.29,
+      "peak": 10000.0,
+      "drawdown_usd": -243.70999999999913,
+      "drawdown_pct": -2.44
+    }
+  ],
+  "diagnosis": [
+    "\u0421\u0435\u0440\u0438\u044f \u0443\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0445 \u0434\u043d\u0435\u0439 \u0441\u043e\u0432\u043f\u0430\u0434\u0430\u0435\u0442 \u0441 \u043e\u0442\u0440\u0438\u0446\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u043c expectancy \u0432 \u0431\u044d\u043a\u0442\u0435\u0441\u0442\u0435 (PF < 1).",
+    "\u041f\u0440\u043e\u0441\u0430\u0434\u043a\u0430 -108 USDT \u0437\u0430 \u043e\u0434\u0438\u043d \u0434\u0435\u043d\u044c \u2014 \u0432\u0435\u0440\u043e\u044f\u0442\u043d\u043e ranging-\u0440\u044b\u043d\u043e\u043a, oversize \u043f\u043e\u0437\u0438\u0446\u0438\u044f \u0438\u043b\u0438 \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u0441\u0442\u043e\u043f\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 07.08.",
+    "85%+ \u0434\u043d\u0435\u0439 \u0432 \u043c\u0438\u043d\u0443\u0441\u0435 \u2014 \u0441\u0442\u0440\u0430\u0442\u0435\u0433\u0438\u044f \u0431\u0435\u0437 \u0444\u0438\u043b\u044c\u0442\u0440\u043e\u0432 \u043d\u0435 \u0438\u043c\u0435\u0435\u0442 edge \u043d\u0430 \u0442\u0435\u043a\u0443\u0449\u0435\u043c \u0440\u044b\u043d\u043a\u0435.",
+    "\u0420\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0430\u0446\u0438\u044f: trade_trending_only=true, session_filter=['us'], \u0441\u043d\u0438\u0437\u0438\u0442\u044c risk \u0434\u043e 0.5%.",
+    "\u041d\u0435 \u0443\u0432\u0435\u043b\u0438\u0447\u0438\u0432\u0430\u0442\u044c \u0440\u0430\u0437\u043c\u0435\u0440 \u043f\u043e\u0437\u0438\u0446\u0438\u0438 \u0434\u043b\u044f \u043e\u0442\u044b\u0433\u0440\u044b\u0448\u0430 \u2014 \u044d\u0442\u043e \u043c\u0430\u0440\u0442\u0438\u043d\u0433\u0435\u0439\u043b-\u043f\u043e\u0432\u0435\u0434\u0435\u043d\u0438\u0435."
+  ]
+}
