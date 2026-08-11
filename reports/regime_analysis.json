@@ -1,0 +1,20 @@
+[
+  {
+    "regime": "ranging",
+    "trades": 248,
+    "wins": 79,
+    "net_pnl": -2139.323664062499,
+    "avg_r": -0.08067057520608109,
+    "expectancy": -8.626305097026206,
+    "win_rate": 31.85
+  },
+  {
+    "regime": "trending",
+    "trades": 267,
+    "wins": 96,
+    "net_pnl": 1129.1007009780776,
+    "avg_r": 0.042329833525581104,
+    "expectancy": 4.22884157669692,
+    "win_rate": 35.96
+  }
+]

@@ -1,12 +1,14 @@
 {
   "simulations": 1000,
   "confidence": 0.95,
-  "final_equity_mean": 7858.15,
-  "final_equity_median": 7858.15,
-  "final_equity_ci_low": 7858.15,
-  "final_equity_ci_high": 7858.15,
-  "max_dd_mean_pct": -50.14,
-  "max_dd_worst_pct": -100.01,
-  "prob_profit": 0.0,
-  "ruin_prob_50pct": 43.0
+  "note": "Final equity is invariant to trade order; MC measures path/drawdown risk",
+  "total_pnl": -1010.22,
+  "final_equity": 8989.78,
+  "max_dd_mean_pct": -34.4,
+  "max_dd_median_pct": -34.0,
+  "max_dd_ci_low_pct": -49.5,
+  "max_dd_ci_high_pct": -22.56,
+  "max_dd_worst_pct": -58.81,
+  "prob_dd_over_20pct": 99.6,
+  "prob_dd_over_50pct": 2.3
 }

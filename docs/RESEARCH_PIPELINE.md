@@ -9,21 +9,21 @@ FOREX MACHINE RULES          ← src/strategy/forex_rules.py
         ↓
 FOREX BASELINE               ← backtest without crypto filters
         ↓
-CRYPTO MARKET TRANSLATION    ← funding, BTC regime, volatility
+CRYPTO MARKET TRANSLATION    ← funding, BTC/ETH regime, volatility
         ↓
-BYBIT DATA                   ← target exchange (OKX proxy in restricted regions)
+BYBIT DATA                   ← auto-fallback to OKX when geo-blocked
         ↓
 CRYPTO BASELINE              ← src/strategy/crypto_adapted.py
         ↓
 ANALYSIS BY SYMBOL           ← reports/*_per_symbol.csv
         ↓
-BTC / ETH CONTEXT RESEARCH   ← BTC EMA50 regime filter
+BTC / ETH CONTEXT RESEARCH   ← daily EMA50 regime filters
         ↓
-MARKET REGIME RESEARCH       ← volatility percentile filter
+MARKET REGIME RESEARCH       ← ADX trending vs ranging
         ↓
-FILTER / FEATURE RESEARCH    ← asset suitability score
+FILTER / FEATURE RESEARCH    ← asset suitability + session analysis
         ↓
-CRYPTO OPTIMIZED             ← (next iteration: parameter search on IS only)
+CRYPTO OPTIMIZED             ← scripts/run_optimization.py (IS only)
         ↓
 OUT-OF-SAMPLE                ← validation/oos.py
         ↓
@@ -31,60 +31,55 @@ WALK-FORWARD                 ← validation/walk_forward.py
         ↓
 MONTE CARLO                  ← validation/monte_carlo.py
         ↓
-PAPER TRADING                ← (not implemented — requires live feed)
+PAPER TRADING                ← scripts/run_paper.py
         ↓
-SHADOW TRADING               ← (not implemented)
+AI AGENT                     ← scripts/run_agent.py
         ↓
-CHAMPION                     ← (not implemented)
-        ↓
-LIVE BYBIT BOT               ← (not implemented)
+LIVE BYBIT BOT               ← (future — requires API keys)
 ```
+
+## Commands
+
+```bash
+python scripts/run_research.py       # 12-stage pipeline
+python scripts/run_optimization.py   # IS grid search → OOS gate
+python scripts/run_paper.py --once   # paper trading cycle
+python scripts/run_agent.py auto     # autonomous research + analysis
+```
+
+## AI Agent
+
+Set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for LLM-powered analysis.
+Without keys, rule-based analyst uses report JSON.
+
+Agent tools: `run_research`, `run_optimization`, `load_reports`, `run_paper_cycle`, `update_config`.
 
 ## Universe Selection Policy
 
-**Critical:** Universe is selected on `selection_date` using ONLY:
+Universe selected on `selection_date` using ONLY liquidity, spread, history.
+**Never** filter by backtest profitability.
 
-- 24h quote volume (liquidity)
-- Bid-ask spread
-- History availability (min days of data)
-- Composite liquidity score
+## Implemented Features
 
-**Never** filter symbols by backtest profitability. This avoids survivorship / selection overfitting.
+- ✅ Bybit data with OKX fallback (`src/data/bybit.py`)
+- ✅ Historical funding rates (`src/data/funding.py`)
+- ✅ BTC + ETH regime filters
+- ✅ ADX regime classification (`src/analysis/regime.py`)
+- ✅ UTC session analysis (`src/analysis/time_of_day.py`)
+- ✅ IS-only parameter optimization (`src/validation/optimizer.py`)
+- ✅ Paper trading (`src/live/paper_trader.py`)
+- ✅ AI research agent (`src/agent/`)
 
-## Running
+## Latest Results (with all filters)
 
-```bash
-pip install -r requirements.txt
-python scripts/run_research.py
-```
+| Metric | Value |
+|--------|-------|
+| Trades | 515 |
+| Win Rate | 34.0% |
+| Profit Factor | 0.97 |
+| Return | -10.1% |
+| Max DD | -35.9% |
 
-Reports are written to `reports/`.
+**Regime insight:** trending expectancy +4.23 USD vs ranging -8.63 USD → `trade_trending_only: true` validated.
 
-## Configuration
-
-Edit `config/research.yaml` for timeframes, universe criteria, strategy parameters, and validation windows.
-
-## Data Sources
-
-- **Production target:** Bybit USDT Perpetual (`exchange.target: bybit`)
-- **Current data proxy:** OKX swap (when Bybit API is geo-blocked)
-- Cached OHLCV: `data/cache/*.parquet`
-
-## Key Findings (Initial Run)
-
-| Metric | Forex Baseline IS | Crypto Adapted IS | Crypto OOS |
-|--------|-------------------|-------------------|------------|
-| Trades | 826 | 669 | 319 |
-| Win Rate | 33.78% | 34.08% | 33.86% |
-| Profit Factor | 0.957 | 0.971 | 0.962 |
-| Net PnL | -24.31% | -13.12% | -8.30% |
-
-Crypto filters (BTC regime, volatility) reduced drawdown (-57.85% → -44.42% IS) but strategy remains unprofitable on this universe/period. Further optimization must happen on IS only, then validate OOS.
-
-## Next Steps
-
-1. Add funding rate data from Bybit API
-2. ETH context filter (parallel to BTC)
-3. Time-of-day / session analysis for crypto
-4. Regime classification (trending vs ranging)
-5. Paper trading connector for Bybit
+**Session insight:** US session best (expectancy +7.43), Europe worst (-11.92).

@@ -1,32 +1,29 @@
 # Crypto Forex Research Pipeline Configuration
-# Target: Bybit USDT Perpetual Futures (data via OKX proxy when Bybit geo-blocked)
 
 exchange:
-  target: bybit          # production target
-  data_source: okx       # okx | bybit | cache
-  market_type: swap      # USDT perpetual
+  target: bybit
+  data_source: bybit          # tries bybit first
+  fallback: okx               # auto-fallback when geo-blocked
+  market_type: swap
 
 timeframes:
   signal: "4h"
   context: "1d"
   execution: "1h"
 
-# Universe selection — OBJECTIVE criteria only (no backtest PnL)
 universe:
-  selection_date: "2025-01-01"   # fixed date, decided BEFORE backtest
+  selection_date: "2025-01-01"
   min_quote_volume_24h_usd: 10_000_000
   min_history_days: 180
   max_spread_pct: 0.15
-  min_open_interest_usd: null     # when available
   exclude_symbols:
     - BTC/USDT:USDT
     - ETH/USDT:USDT
-  max_universe_size: 20
+  max_universe_size: 10
   liquidity_weight: 0.5
   volume_weight: 0.3
   spread_weight: 0.2
 
-# Forex Machine Rules (baseline from systematic course logic)
 forex_baseline:
   trend_ema_fast: 20
   trend_ema_slow: 50
@@ -36,27 +33,39 @@ forex_baseline:
   take_profit_r: 2.0
   risk_per_trade_pct: 1.0
   min_rr: 1.5
-  session_filter: false          # forex London/NY — disabled for crypto 24/7 baseline
+  session_filter: false
 
-# Crypto adaptations
 crypto_baseline:
   funding_rate_filter: true
-  funding_threshold: 0.0003      # skip longs when funding very positive
+  funding_threshold: 0.0003
   btc_regime_filter: true
+  eth_regime_filter: true
   volatility_filter: true
   vol_percentile_min: 20
   vol_percentile_max: 90
+  regime_filter: true
+  adx_period: 14
+  adx_trend_threshold: 25.0
+  trade_trending_only: true
+  session_filter: false
+  allowed_sessions: []
   slippage_bps: 5
-  taker_fee_bps: 5.5             # Bybit taker ~0.055%
+  taker_fee_bps: 5.5
 
 backtest:
   initial_capital: 10000
-  position_sizing: fixed_risk    # fixed_risk | fixed_notional
+  position_sizing: fixed_risk
   max_positions: 3
   train_start: "2024-01-01"
   train_end: "2024-12-31"
   oos_start: "2025-01-01"
   oos_end: "2025-06-30"
+
+optimization:
+  param_grid:
+    stop_atr_mult: [1.2, 1.5, 2.0]
+    take_profit_r: [1.5, 2.0, 2.5]
+    adx_trend_threshold: [20, 25, 30]
 
 walk_forward:
   train_months: 6
@@ -66,3 +75,12 @@ walk_forward:
 monte_carlo:
   simulations: 1000
   confidence: 0.95
+
+agent:
+  auto_apply_session_filter: false   # only when OOS PF > 1
+  memory_max_entries: 50
+
+paper_trading:
+  enabled: true
+  state_path: data/paper/account.json
+  cycle_interval_minutes: 240        # match 4h signal TF
