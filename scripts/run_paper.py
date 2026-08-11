@@ -16,6 +16,7 @@ from src.data.fetcher import batch_fetch_symbols, load_or_fetch
 from src.data.universe import UniverseConfig, select_universe
 from src.live.paper_trader import PaperTrader, run_paper_cycle
 from src.pipeline.runner import align_daily, fetch_funding_map, slice_period
+from src.strategy.champion import ChampionConfig, generate_champion_signals
 from src.strategy.crypto_adapted import CryptoBaselineConfig, generate_crypto_signals
 from src.strategy.forex_rules import ForexBaselineConfig
 
@@ -37,6 +38,8 @@ def main() -> None:
 
     forex_cfg = ForexBaselineConfig.from_dict(cfg["forex_baseline"])
     crypto_cfg = CryptoBaselineConfig.from_dict(cfg["crypto_baseline"])
+    champion_cfg = ChampionConfig.from_dict(cfg.get("champion", {}))
+    use_champion = cfg.get("paper_trading", {}).get("use_champion", cfg.get("active_strategy") == "champion")
     bt_cfg = BacktestConfig.from_dict(cfg["backtest"], forex_cfg)
 
     # Fetch recent data for signals
@@ -58,11 +61,20 @@ def main() -> None:
             continue
         from src.data.funding import align_funding_to_bars
         fund = align_funding_to_bars(funding.get(symbol, None), df["datetime"]) if symbol in funding else None
-        signals[symbol] = generate_crypto_signals(df, forex_cfg, crypto_cfg, btc_daily, fund, eth_daily)
+        if use_champion:
+            signals[symbol] = generate_champion_signals(
+                df, forex_cfg, crypto_cfg, champion_cfg, btc_daily, fund, eth_daily,
+            )
+        else:
+            signals[symbol] = generate_crypto_signals(df, forex_cfg, crypto_cfg, btc_daily, fund, eth_daily)
         latest_prices[symbol] = float(df.iloc[-1]["close"])
 
     trader = PaperTrader(state_path, bt_cfg.initial_capital)
-    result = run_paper_cycle(trader, signals, latest_prices, forex_cfg.risk_per_trade_pct, cfg["backtest"]["max_positions"])
+    result = run_paper_cycle(
+        trader, signals, latest_prices, forex_cfg.risk_per_trade_pct,
+        cfg["backtest"]["max_positions"],
+        cfg.get("paper_trading", {}).get("max_daily_loss_usd"),
+    )
 
     import json
     print(json.dumps(result, indent=2, default=str))

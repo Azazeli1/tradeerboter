@@ -145,16 +145,36 @@ class PaperTrader:
         }
 
 
+def daily_pnl_today(account: PaperAccount) -> float:
+    today = datetime.now(timezone.utc).date().isoformat()
+    return sum(
+        t.get("pnl_usd", 0)
+        for t in account.closed_trades
+        if str(t.get("exit_time", t.get("entry_time", "")))[:10] == today
+    )
+
+
 def run_paper_cycle(
     trader: PaperTrader,
     signals: dict[str, pd.DataFrame],
     latest_prices: dict[str, float],
     risk_pct: float = 1.0,
     max_positions: int = 3,
+    max_daily_loss_usd: float | None = None,
 ) -> dict:
     """One paper trading cycle: update exits, open new signals on latest bar."""
     closed = trader.update_prices(latest_prices)
     opened = []
+
+    daily_pnl = daily_pnl_today(trader.account)
+    if max_daily_loss_usd is not None and daily_pnl <= -max_daily_loss_usd:
+        return {
+            "closed": closed,
+            "opened": opened,
+            "status": trader.get_status(),
+            "halted": True,
+            "reason": f"Daily loss limit hit: {daily_pnl:.2f} USDT",
+        }
 
     if len(trader.account.positions) >= max_positions:
         return {"closed": closed, "opened": opened, "status": trader.get_status()}

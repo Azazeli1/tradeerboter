@@ -51,14 +51,18 @@ def _merge_daily_regime(
     prefix: str,
     ema_span: int = 50,
 ) -> pd.DataFrame:
+    col = f"{prefix}_bull"
+    if col in out.columns:
+        return out
     daily = daily_df.copy()
     daily["date"] = pd.to_datetime(daily["datetime"], utc=True).dt.normalize()
-    daily[f"{prefix}_bull"] = daily["close"] > daily["close"].ewm(span=ema_span, adjust=False).mean()
-    regime = daily[["date", f"{prefix}_bull"]].drop_duplicates("date")
+    daily[col] = daily["close"] > daily["close"].ewm(span=ema_span, adjust=False).mean()
+    regime = daily[["date", col]].drop_duplicates("date")
     out = out.copy()
-    out["date"] = pd.to_datetime(out["datetime"], utc=True).dt.normalize()
+    if "date" not in out.columns:
+        out["date"] = pd.to_datetime(out["datetime"], utc=True).dt.normalize()
     out = out.merge(regime, on="date", how="left")
-    out[f"{prefix}_bull"] = out[f"{prefix}_bull"].ffill()
+    out[col] = out[col].ffill()
     return out
 
 

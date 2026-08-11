@@ -1,6 +1,7 @@
 data/cache/
 data/agent/
 data/paper/
+data/live/
 __pycache__/
 *.pyc
 .env

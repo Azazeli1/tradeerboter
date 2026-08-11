@@ -19,6 +19,7 @@ from src.data.bybit import resolve_data_source
 from src.data.fetcher import batch_fetch_symbols, load_or_fetch
 from src.data.funding import align_funding_to_bars, load_or_fetch_funding
 from src.data.universe import UniverseConfig, select_universe
+from src.strategy.champion import ChampionConfig, generate_champion_signals
 from src.strategy.crypto_adapted import CryptoBaselineConfig, generate_crypto_signals
 from src.strategy.forex_rules import ForexBaselineConfig, generate_signals
 from src.validation.monte_carlo import monte_carlo_trade_shuffle
@@ -74,6 +75,7 @@ def run_period_backtest(
     crypto_cfg: CryptoBaselineConfig,
     bt_cfg: BacktestConfig,
     mode: str = "crypto_baseline",
+    champion_cfg: ChampionConfig | None = None,
 ) -> tuple[dict[str, list], list, dict[str, pd.DataFrame]]:
     all_trades = []
     per_symbol = {}
@@ -92,6 +94,11 @@ def run_period_backtest(
 
         if mode == "forex_baseline":
             signals = generate_signals(df, forex_cfg)
+        elif mode == "champion" and champion_cfg is not None:
+            signals = generate_champion_signals(
+                df, forex_cfg, crypto_cfg, champion_cfg,
+                btc_daily, funding_aligned, eth_daily,
+            )
         else:
             signals = generate_crypto_signals(df, forex_cfg, crypto_cfg, btc_daily, funding_aligned, eth_daily)
 
@@ -115,8 +122,14 @@ def run_full_pipeline(verbose: bool = True) -> dict[str, Any]:
         if verbose:
             print(msg)
 
+    forex_cfg = ForexBaselineConfig.from_dict(cfg["forex_baseline"])
+    crypto_cfg = CryptoBaselineConfig.from_dict(cfg["crypto_baseline"])
+    champion_cfg = ChampionConfig.from_dict(cfg.get("champion", {}))
+    active = cfg.get("active_strategy", "crypto_baseline")
+    strategy_mode = "champion" if active == "champion" else "crypto_baseline"
+
     log("=" * 70)
-    log(f"CRYPTO FOREX RESEARCH PIPELINE | source={source}")
+    log(f"CRYPTO FOREX RESEARCH PIPELINE | source={source} | strategy={strategy_mode}")
     log("=" * 70)
 
     # 1. Universe
@@ -125,8 +138,6 @@ def run_full_pipeline(verbose: bool = True) -> dict[str, Any]:
     symbols, universe_df = select_universe(uni_cfg, data_dir, source)
     universe_df.to_csv(reports_dir / "universe_selection.csv", index=False)
 
-    forex_cfg = ForexBaselineConfig.from_dict(cfg["forex_baseline"])
-    crypto_cfg = CryptoBaselineConfig.from_dict(cfg["crypto_baseline"])
     bt_cfg = BacktestConfig.from_dict(cfg["backtest"], forex_cfg)
 
     train_start = cfg["backtest"]["train_start"]
@@ -156,18 +167,20 @@ def run_full_pipeline(verbose: bool = True) -> dict[str, Any]:
     forex_metrics = [compute_symbol_metrics(is_forex.get(s, []), s) for s in symbols]
     metrics_table(forex_metrics).to_csv(reports_dir / "forex_baseline_per_symbol.csv", index=False)
 
-    log("\n[4/12] CRYPTO ADAPTED (BTC+ETH+funding+regime)")
+    log(f"\n[4/12] {'CHAMPION' if strategy_mode == 'champion' else 'CRYPTO ADAPTED'} (BTC+ETH+funding+regime)")
     is_crypto, is_crypto_all, is_signals = run_period_backtest(
-        symbols, is_data, btc_daily, eth_daily, funding_is, forex_cfg, crypto_cfg, bt_cfg
+        symbols, is_data, btc_daily, eth_daily, funding_is, forex_cfg, crypto_cfg, bt_cfg,
+        strategy_mode, champion_cfg,
     )
     crypto_metrics = [compute_symbol_metrics(is_crypto.get(s, []), s) for s in symbols]
-    metrics_table(crypto_metrics).to_csv(reports_dir / "crypto_baseline_per_symbol.csv", index=False)
+    metrics_table(crypto_metrics).to_csv(reports_dir / "champion_per_symbol.csv" if strategy_mode == "champion" else "crypto_baseline_per_symbol.csv", index=False)
     crypto_portfolio = compute_portfolio_metrics(is_crypto_all, bt_cfg.initial_capital)
 
     # 5. OOS
     log("\n[5/12] OUT-OF-SAMPLE")
     oos_crypto, oos_crypto_all, oos_signals = run_period_backtest(
-        symbols, oos_data, btc_daily, eth_daily, funding_oos, forex_cfg, crypto_cfg, bt_cfg
+        symbols, oos_data, btc_daily, eth_daily, funding_oos, forex_cfg, crypto_cfg, bt_cfg,
+        strategy_mode, champion_cfg,
     )
     oos_result = run_oos_validation(symbols, is_crypto, oos_crypto, bt_cfg.initial_capital)
     metrics_table(oos_result["oos_per_symbol"]).to_csv(reports_dir / "crypto_oos_per_symbol.csv", index=False)
@@ -205,7 +218,10 @@ def run_full_pipeline(verbose: bool = True) -> dict[str, Any]:
     wf_results = []
     for w in windows:
         period_data = slice_period(ohlcv_full, w["test_start"], w["test_end"])
-        _, trades, _ = run_period_backtest(symbols, period_data, btc_daily, eth_daily, funding_full, forex_cfg, crypto_cfg, bt_cfg)
+        _, trades, _ = run_period_backtest(
+            symbols, period_data, btc_daily, eth_daily, funding_full, forex_cfg, crypto_cfg, bt_cfg,
+            strategy_mode, champion_cfg,
+        )
         wf_results.append({**w, "oos_metrics": compute_portfolio_metrics(trades, bt_cfg.initial_capital)})
     wf_summary = summarize_walk_forward(wf_results)
     wf_summary.to_csv(reports_dir / "walk_forward.csv", index=False)
@@ -225,6 +241,8 @@ def run_full_pipeline(verbose: bool = True) -> dict[str, Any]:
 
     master = {
         "data_source": source,
+        "active_strategy": strategy_mode,
+        "champion_config": champion_cfg.__dict__,
         "universe": symbols,
         "recommended_sessions": recommended,
         "regime_analysis": regime_records,
