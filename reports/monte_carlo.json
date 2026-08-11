@@ -1,0 +1,14 @@
+{
+  "simulations": 1000,
+  "confidence": 0.95,
+  "note": "Final equity is invariant to trade order; MC measures path/drawdown risk",
+  "total_pnl": 632.65,
+  "final_equity": 10632.65,
+  "max_dd_mean_pct": -6.46,
+  "max_dd_median_pct": -6.16,
+  "max_dd_ci_low_pct": -10.41,
+  "max_dd_ci_high_pct": -3.84,
+  "max_dd_worst_pct": -13.87,
+  "prob_dd_over_20pct": 0.0,
+  "prob_dd_over_50pct": 0.0
+}

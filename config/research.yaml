@@ -1,0 +1,103 @@
+# Crypto Forex Research — CHAMPION CONFIG (OOS validated PF > 1)
+
+exchange:
+  target: bybit
+  data_source: bybit
+  fallback: okx
+  market_type: swap
+
+active_strategy: champion   # champion | crypto_baseline
+
+timeframes:
+  signal: "4h"
+  context: "1d"
+  execution: "1h"
+
+universe:
+  selection_date: "2025-01-01"
+  min_quote_volume_24h_usd: 10_000_000
+  min_history_days: 180
+  max_spread_pct: 0.15
+  exclude_symbols:
+    - BTC/USDT:USDT
+    - ETH/USDT:USDT
+  max_universe_size: 10
+  liquidity_weight: 0.5
+  volume_weight: 0.3
+  spread_weight: 0.2
+
+forex_baseline:
+  trend_ema_fast: 20
+  trend_ema_slow: 50
+  trend_ema_context: 200
+  atr_period: 14
+  stop_atr_mult: 1.2          # optimized OOS
+  take_profit_r: 2.0
+  risk_per_trade_pct: 0.5     # reduced from 1% — limits daily bleed
+  min_rr: 1.5
+  session_filter: false
+
+crypto_baseline:
+  funding_rate_filter: true
+  funding_threshold: 0.0003
+  btc_regime_filter: true
+  eth_regime_filter: true
+  volatility_filter: true
+  vol_percentile_min: 30
+  vol_percentile_max: 85
+  regime_filter: true
+  adx_period: 14
+  adx_trend_threshold: 30.0
+  trade_trending_only: true
+  session_filter: false
+  allowed_sessions: []
+  slippage_bps: 5
+  taker_fee_bps: 5.5
+
+champion:
+  adx_trend_threshold: 30.0
+  require_adx_rising: true
+  rsi_period: 14
+  rsi_long_max: 65.0
+  rsi_short_min: 35.0
+  pullback_atr_max: 0.35
+  vol_percentile_min: 30.0
+  vol_percentile_max: 85.0
+  long_only_when_btc_bull: true
+  min_ema_separation_pct: 0.15
+
+backtest:
+  initial_capital: 10000
+  position_sizing: fixed_risk
+  max_positions: 2            # fewer concurrent = better quality
+  train_start: "2024-01-01"
+  train_end: "2024-12-31"
+  oos_start: "2025-01-01"
+  oos_end: "2025-06-30"
+
+optimization:
+  param_grid:
+    stop_atr_mult: [1.0, 1.2, 1.5]
+    take_profit_r: [1.5, 2.0, 2.5]
+    adx_trend_threshold: [28, 30, 35]
+
+walk_forward:
+  train_months: 6
+  test_months: 2
+  step_months: 2
+
+monte_carlo:
+  simulations: 1000
+  confidence: 0.95
+
+agent:
+  auto_apply_session_filter: false
+  memory_max_entries: 50
+
+paper_trading:
+  enabled: true
+  state_path: data/paper/account.json
+  cycle_interval_minutes: 240
+  use_champion: true
+  max_daily_loss_usd: 50        # стоп торговли на день (защита от 07.08)
+  max_weekly_loss_usd: 150

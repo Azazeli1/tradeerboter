@@ -1,0 +1,32 @@
+[
+  {
+    "session": "asia",
+    "trades": 47,
+    "wins": 20,
+    "net_pnl": 551.2738525840338,
+    "avg_r": 0.23027262946319013,
+    "expectancy": 11.729230906043272,
+    "avg_duration_h": 33.87234042553192,
+    "win_rate": 42.55
+  },
+  {
+    "session": "europe",
+    "trades": 45,
+    "wins": 19,
+    "net_pnl": 488.57468071260706,
+    "avg_r": 0.22318334948109403,
+    "expectancy": 10.857215126946823,
+    "avg_duration_h": 39.82222222222222,
+    "win_rate": 42.22
+  },
+  {
+    "session": "us",
+    "trades": 42,
+    "wins": 12,
+    "net_pnl": -407.1962187138998,
+    "avg_r": -0.19049778767844222,
+    "expectancy": -9.695148064616662,
+    "avg_duration_h": 40.57142857142857,
+    "win_rate": 28.57
+  }
+]
