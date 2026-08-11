@@ -1,7 +1,0 @@
-[
-  {
-    "type": "analyze",
-    "question": "Provide full research brief with per-symbol insights and next steps.",
-    "response": "# AI Research Agent (Rule-Based Mode)\n\nNo LLM API key detected. Set OPENAI_API_KEY or ANTHROPIC_API_KEY for full AI analysis.\n\n## Portfolio Snapshot\n- Profit Factor: 0.971\n- Return: -10.1%\n\n## OOS Validation\n- OOS Profit Factor: 0.964\n- OOS Return: -3.7%\n- IS\u2192OOS PF degradation: -1.03%\n\n## Regime Analysis\n- ranging: expectancy=-8.626305097026206, trades=248\n- trending: expectancy=4.22884157669692, trades=267\n\n## Best Sessions (UTC)\n- us: expectancy=7.429587810951767, WR=36.98%\n- asia: expectancy=-3.2442983733517825, WR=33.74%\n- europe: expectancy=-11.924269924567627, WR=30.63%\n\n## Recommendations\n1. Do NOT select coins by backtest \u2014 keep objective universe.\n2. Enable regime filter (trending only) if ranging shows negative expectancy.\n3. Apply session filter only after OOS validation of session stats.\n4. Run paper trading 30+ days before live deployment.\n5. Set OPENAI_API_KEY for deeper AI-driven hypothesis generation."
-  }
-]
