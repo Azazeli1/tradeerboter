@@ -1,0 +1,12 @@
+{
+  "simulations": 1000,
+  "confidence": 0.95,
+  "final_equity_mean": 7858.15,
+  "final_equity_median": 7858.15,
+  "final_equity_ci_low": 7858.15,
+  "final_equity_ci_high": 7858.15,
+  "max_dd_mean_pct": -50.14,
+  "max_dd_worst_pct": -100.01,
+  "prob_profit": 0.0,
+  "ruin_prob_50pct": 43.0
+}
